@@ -1,0 +1,43 @@
+import socket
+
+def check_port(host, port, timeout=2.0):
+    """Checks whether a specific TCP port is open or closed on a given host."""
+    try:
+        # Create an IPv4 TCP socket
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+            sock.settimeout(timeout)
+            # connect_ex returns 0 if the connection succeeds (port is open)
+            result = sock.connect_ex((host, port))
+            return result == 0
+    except socket.gaierror:
+        print(f"Error: Hostname '{host}' could not be resolved.")
+        return None
+    except socket.error as err:
+        print(f"Socket error: {err}")
+        return None
+
+
+def main():
+    print("--- Port Status Checker ---")
+    host = input("Enter target host or IP (press Enter for 127.0.0.1): ").strip() or "127.0.0.1"
+
+    try:
+        port = int(input("Enter port number to check (1-65535): ").strip())
+        if not (1 <= port <= 65535):
+            print("Error: Port number must be between 1 and 65535.")
+            return
+    except ValueError:
+        print("Error: Please enter a valid numeric port.")
+        return
+
+    print(f"\nScanning {host} on port {port}...")
+    is_open = check_port(host, port)
+
+    if is_open is True:
+        print(f"[+] Port {port} on {host} is OPEN.")
+    elif is_open is False:
+        print(f"[-] Port {port} on {host} is CLOSED or filtered.")
+
+
+if __name__ == "__main__":
+    main()
